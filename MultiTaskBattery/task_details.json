@@ -46,7 +46,7 @@
         "recorded_metrics": "None",
         "instructions": {
             "en": "Movie Task\n\nWatch the clip closely.\nKeep your head completely still.",
-            "nl": "Film Taak\n\nBekijk het de video aandachtig.\nHoud je hoofd stil."
+            "nl": "Filmtaak\n\nBekijk de video aandachtig.\nHoud je hoofd stil."
         }
     },
     "oddball": {
@@ -499,7 +499,7 @@
         },
         "instructions": {
             "en": "N-Back Task\n\nCompare the image to the one shown 2 steps back.\n\nIf it matches, press {match_key}\nIf it does NOT match, press {no_match_key}",
-            "nl": "N-Back Taak\n\nVergelijk de plaatje met het plaatje van 2 stappen terug.\n\nAls deze hetzelfde is, druk op {match_key}\nAls deze NIET hetzelfde is, druk op {no_match_key}"
+            "nl": "N-Back Taak\n\nVergelijk het plaatje met het plaatje van 2 stappen terug.\n\nAls deze hetzelfde is, druk op {match_key}\nAls deze NIET hetzelfde is, druk op {no_match_key}"
         },
         "conditions": "Configurable (not predefined): set the memory load via the n-back level (e.g. 1-back / 2-back / 3-back)."
     },
