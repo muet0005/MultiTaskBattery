@@ -15,6 +15,10 @@ import constants as const
 import MultiTaskBattery.utils as ut
 import MultiTaskBattery.task_file as tf
 
+# genr_session.py lives one level up (experiments/genr)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import genr_session as gs
+
 
 def main(subj_id):
     """ Main experiment function.
@@ -24,14 +28,15 @@ def main(subj_id):
     Args:
         subj_id (str): Subject ID
     """
-    # Generate a single session timestamp for this behavioral/scanning block
-    session_timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    
-    # Initialize Experiment, explicitly passing the timestamp down
-    my_Exp = exp_block.Experiment(const, subj_id=subj_id, session_timestamp=session_timestamp)
+    # Participant info + session timestamp: taken from the radio when started
+    # via genr/run.sh, otherwise the participant dialog is shown here.
+    session = gs.get_session()
+    session_timestamp = session['session_timestamp']
 
-    # Open GUI input interface to capture participant details
-    my_Exp.confirm_run_info_genr()
+    # Initialize Experiment, explicitly passing the timestamp down
+    my_Exp = exp_block.Experiment(const, subj_id=session['subj_id'], session_timestamp=session_timestamp)
+    my_Exp.screen.start_screen()
+    gs.apply_session(my_Exp, session)
 
     # Consolidate standard configuration paths using pure Pathlib syntax
     output_base = Path(my_Exp.const.exp_dir) / 'output'
@@ -44,21 +49,23 @@ def main(subj_id):
 
     # Experiment Configuration parameters
     tasks = ['rest']
-    num_runs = 2  # Set this to change total target imaging runs seamlessly
+    num_runs = gs.NUM_RUNS['rest']        # set in genr_session.py (also used by the start dialog)
+    start_run = gs.start_run_from_env(num_runs)   # > 1 when resuming via the start dialog
+    print(f"Runs {start_run}..{num_runs} of {num_runs}")
     
-    # Pre-generate task matrix run schedules for this session block
+    # Pre-generate task matrix run schedules for this session block.
+    # Existing ones are kept, so a resumed session doesn't overwrite the
+    # (randomised) task order of runs that were already done.
     for r in range(1, num_runs + 1):
+        if (const.run_dir / f'run_{r:02d}.tsv').exists():
+            continue
         tfiles = [f'{task}_{r:02d}.tsv' for task in tasks]
         T = tf.make_run_file(tasks, tfiles)
         T.to_csv(const.run_dir / f'run_{r:02d}.tsv', sep='\t', index=False)
         
     
-    # Setup standard pause window infrastructure for scanner intervals
-    pause_dialog = gui.Dlg(title="Pause")
-    pause_dialog.addText("Prep scans in progress. Press OK to continue...")
-
     # Consolidated, dynamic run execution block
-    for run_idx in range(1, num_runs + 1):
+    for run_idx in range(start_run, num_runs + 1):
         print(f"\n--- Initializing Imaging Run {run_idx:02d} ---")
         
         # Update experiment tracker settings dynamically
@@ -67,18 +74,12 @@ def main(subj_id):
         
         # Initialize paths and execute the active multi-task trial list
         my_Exp.init_run_genr()
-        my_Exp.run()
-        
-        # Hold execution between functional scans, omitting after the final block
-        if run_idx < num_runs:
-            print('Scanning paused for anatomical/prep scan intervals.')
-            pause_dialog.show()
-            
-            if not pause_dialog.OK:
-                print('Session execution aborted manually by operator.')
-                core.quit()
-                sys.exit(0)
 
+        # OK dialog (pre-scans done?) -> then run() waits for the first TTL
+        gs.wait_for_operator(my_Exp, 'Rest', run_idx, num_runs)
+        my_Exp.run()
+
+    gs.mark_step_done()
     print("\nExperiment execution cycle complete.")
     return
 
