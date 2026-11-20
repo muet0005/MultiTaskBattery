@@ -60,7 +60,7 @@ def main(subj_id):
         if (const.run_dir / f'run_{r:02d}.tsv').exists():
             continue
         tfiles = [f'{task}_{r:02d}.tsv' for task in tasks]
-        T = tf.make_run_file(tasks, tfiles)
+        T = tf.make_run_file(tasks, tfiles, instruction_dur=0)   # no instruction screen for rest runs
         T.to_csv(const.run_dir / f'run_{r:02d}.tsv', sep='\t', index=False)
         
     
