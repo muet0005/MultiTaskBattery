@@ -973,7 +973,7 @@
         "recorded_metrics": "Accuracy + RT",
         "instructions": {
             "en": "Emotion Task\n\nPress {unpleasant_key} if the image is UNPLEASANT.\nPress {pleasant_key} if the image is PLEASANT.",
-            "nl": "Emotie Taak\n\nDruk op {unpleasant_key} als de afbeelding ONPRETTIG is.\nDruk op {pleasant_key} als de afbeelding PRETTIG is."
+            "nl": "Emotie Taak\n\nDruk op {pleasant_key} als de afbeelding PRETTIG is.\n Druk op {unpleasant_key} als de afbeelding ONPRETTIG is.\n"
         },
         "reference": [
             "Lang, P. J., Bradley, M. M., & Cuthbert, B. N. (1997). International affective picture system (IAPS): Technical manual and affective ratings. NIMH Center for the Study of Emotion and Attention, 1(39-58), 3.",
